@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>速算练习 - 百化分 & 平方计算</title>
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --card-bg: #ffffff;
+            --primary: #4a6d8c;
+            --primary-dark: #38597a;
+            --accent: #e8815e;
+            --accent-dark: #d06a48;
+            --text: #2c3e50;
+            --text-light: #5a6c7d;
+            --border: #e0d9d0;
+            --correct: #4caf84;
+            --error: #e05555;
+            --key-bg: #f8f6f3;
+            --key-hover: #e8e4de;
+            --key-active: #d5cfc7;
+            --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.10);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-xl: 2.2rem;
+            --font-lg: 1.5rem;
+            --font-md: 1.1rem;
+            --font-sm: 0.9rem;
+            --font-xs: 0.78rem;
+            --transition: 0.2s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                height: 92vh;
+                height: 92dvh;
+                max-height: 850px;
+                border-radius: 24px;
+                margin: 0 16px;
+            }
+        }
+
+        /* ==================== 页面容器 ==================== */
+        .page {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.35s ease;
+            will-change: transform, opacity;
+            padding: 20px 16px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .page.hidden-left {
+            transform: translateX(-120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .page.hidden-right {
+            transform: translateX(120%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .page.hidden-fade {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+        }
+        .page.active {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* ==================== 首页 ==================== */
+        .home-header {
+            text-align: center;
+            padding: 18px 0 10px;
+        }
+        .home-header .icon-lg {
+            font-size: 3rem;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .home-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.02em;
+        }
+        .home-header .subtitle {
+            font-size: var(--font-xs);
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .module-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+            justify-content: center;
+            padding: 10px 0;
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: all var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        .module-card:active {
+            transform: scale(0.97);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-lg);
+        }
+        .module-card .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+        .module-card.card-baifen .card-icon {
+            background: #e8f0f8;
+            color: var(--primary);
+        }
+        .module-card.card-square .card-icon {
+            background: #fef0ea;
+            color: var(--accent);
+        }
+        .module-card .card-info h3 {
+            font-size: var(--font-md);
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+        .module-card .card-info p {
+            font-size: var(--font-xs);
+            color: var(--text-light);
+            line-height: 1.4;
+        }
+        .module-card .card-arrow {
+            position: absolute;
+            right: 16px;
+            font-size: 1.3rem;
+            color: #c5bfb6;
+            transition: transform var(--transition);
+        }
+        .module-card:active .card-arrow {
+            transform: translateX(4px);
+            color: var(--primary);
+        }
+
+        /* ==================== 选择数量页 ==================== */
+        .select-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0 16px;
+        }
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: none;
+            cursor: pointer;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            flex-shrink: 0;
+        }
+        .back-btn:active {
+            transform: scale(0.92);
+            background: #f0ece6;
+        }
+        .select-header h2 {
+            font-size: var(--font-lg);
+            font-weight: 700;
+        }
+        .select-header .module-tag {
+            font-size: var(--font-xs);
+            background: #e8f0f8;
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .select-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            flex: 1;
+            justify-content: center;
+            align-items: center;
+            max-width: 300px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .select-option-btn {
+            width: 100%;
+            padding: 20px 24px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--card-bg);
+            cursor: pointer;
+            color: var(--text);
+            box-shadow: var(--shadow);
+            transition: all var(--transition);
+            text-align: center;
+            letter-spacing: 0.02em;
+        }
+        .select-option-btn:active {
+            transform: scale(0.96);
+            border-color: var(--primary);
+            background: #faf8f5;
+            box-shadow: var(--shadow-lg);
+        }
+        .select-option-btn .count-num {
+            font-size: 2.4rem;
+            display: block;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+        .select-option-btn.alt .count-num {
+            color: var(--accent);
+        }
+
+        /* ==================== 答题页 ==================== */
+        .quiz-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 4px 10px;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .quiz-progress {
+            font-size: var(--font-sm);
+            font-weight: 600;
+            color: var(--text-light);
+            background: var(--card-bg);
+            padding: 8px 14px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            white-space: nowrap;
+        }
+        .quiz-timer {
+            font-size: var(--font-sm);
+            font-weight: 700;
+            color: var(--accent);
+            background: #fef5f2;
+            padding: 8px 14px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            min-width: 70px;
+            justify-content: center;
+        }
+        .quiz-timer .timer-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            animation: pulse-dot 1s infinite;
+        }
+        @keyframes pulse-dot {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .quiz-question-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 160px;
+            padding: 10px 8px;
+        }
+        .quiz-question-label {
+            font-size: var(--font-xs);
+            color: var(--text-light);
+            margin-bottom: 8px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .quiz-question-display {
+            font-size: var(--font-xl);
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+            letter-spacing: 0.03em;
+            line-height: 1.3;
+            word-break: break-all;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 360px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid transparent;
+            transition: border-color 0.15s;
+        }
+        .quiz-question-display .placeholder {
+            color: var(--accent);
+            border-bottom: 3px dashed var(--accent);
+            padding: 0 12px;
+            margin: 0 4px;
+            min-width: 60px;
+            display: inline-block;
+        }
+        .quiz-input-display {
+            margin-top: 14px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-align: center;
+            min-height: 48px;
+            padding: 6px 18px;
+            background: #f8f6f3;
+            border-radius: 12px;
+            letter-spacing: 0.05em;
+            transition: all 0.1s;
+            min-width: 100px;
+            border: 2px solid transparent;
+        }
+        .quiz-input-display.has-value {
+            border-color: #d0cbc3;
+            background: #fffefb;
+        }
+        .quiz-input-display .cursor-blink {
+            display: inline-block;
+            width: 2px;
+            height: 1.5rem;
+            background: var(--accent);
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0;
+            }
+        }
+        .quiz-input-shake {
+            animation: shake 0.4s ease;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            50% {
+                transform: translateX(8px);
+            }
+            75% {
+                transform: translateX(-5px);
+            }
+        }
+
+        /* ==================== 数字键盘 ==================== */
+        .keyboard-container {
+            flex-shrink: 0;
+            padding: 6px 2px 10px;
+            max-width: 400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .keyboard-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            justify-content: center;
+        }
+        .key-btn {
+            flex: 1;
+            max-width: 75px;
+            aspect-ratio: 1.3;
+            min-height: 50px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--key-bg);
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            position: relative;
+        }
+        .key-btn:active {
+            transform: scale(0.9);
+            background: var(--key-active);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+        }
+        .key-btn.key-delete {
+            background: #fdf0ed;
+            color: #c0392b;
+            font-size: 1rem;
+        }
+        .key-btn.key-delete:active {
+            background: #f8dcd5;
+        }
+        .key-btn.key-clear {
+            background: #fef5f0;
+            color: #d4743b;
+            font-size: var(--font-xs);
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+        .key-btn.key-clear:active {
+            background: #fce8da;
+        }
+        .key-btn.key-confirm {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.04em;
+            box-shadow: 0 3px 8px rgba(74, 109, 140, 0.25);
+            max-width: 160px;
+            aspect-ratio: auto;
+            flex: 2;
+        }
+        .key-btn.key-confirm:active {
+            background: var(--primary-dark);
+            transform: scale(0.94);
+            box-shadow: 0 2px 4px rgba(74, 109, 140, 0.3);
+        }
+        .key-btn.key-dot {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        /* ==================== 结果页 ==================== */
+        .result-header {
+            text-align: center;
+            padding: 10px 0 6px;
+        }
+        .result-header .result-icon {
+            font-size: 3.5rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .result-header h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .result-summary {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 14px 0;
+        }
+        .result-stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            min-width: 80px;
+            flex: 1;
+            max-width: 140px;
+        }
+        .result-stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .result-stat-card .stat-value.green {
+            color: var(--correct);
+        }
+        .result-stat-card .stat-value.orange {
+            color: var(--accent);
+        }
+        .result-stat-card .stat-label {
+            font-size: var(--font-xs);
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .result-chart-title {
+            font-size: var(--font-sm);
+            font-weight: 600;
+            color: var(--text);
+            padding: 8px 4px 6px;
+            text-align: center;
+            letter-spacing: 0.02em;
+        }
+        .result-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 0 4px;
+            max-height: 280px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .chart-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: var(--font-xs);
+        }
+        .chart-row .chart-num {
+            width: 26px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .chart-row .chart-bar-wrap {
+            flex: 1;
+            height: 22px;
+            background: #eeeae4;
+            border-radius: 11px;
+            overflow: hidden;
+            position: relative;
+        }
+        .chart-row .chart-bar-fill {
+            height: 100%;
+            border-radius: 11px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 4px;
+            position: relative;
+        }
+        .chart-row .chart-bar-fill.correct-bar {
+            background: linear-gradient(90deg, #5cb88d, #4caf84);
+        }
+        .chart-row .chart-bar-fill.error-bar {
+            background: linear-gradient(90deg, #e07070, #d95050);
+        }
+        .chart-row .chart-time-text {
+            width: 40px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--text);
+            flex-shrink: 0;
+            font-size: var(--font-xs);
+        }
+        .chart-row .chart-status {
+            width: 18px;
+            text-align: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            padding: 16px 4px 10px;
+            flex-shrink: 0;
+        }
+        .result-action-btn {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: var(--radius);
+            font-size: var(--font-sm);
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+        .result-action-btn.btn-primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(74, 109, 140, 0.25);
+        }
+        .result-action-btn.btn-primary:active {
+            background: var(--primary-dark);
+            transform: scale(0.95);
+        }
+        .result-action-btn.btn-outline {
+            background: var(--card-bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+        .result-action-btn.btn-outline:active {
+            background: #f5f2ed;
+            transform: scale(0.95);
+        }
+
+        /* ==================== 滚动条美化 ==================== */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d5cfc7;
+            border-radius: 10px;
+        }
+
+        /* ==================== 小屏适配 ==================== */
+        @media (max-width: 360px) {
+            .quiz-question-display {
+                font-size: 1.7rem;
+            }
+            .quiz-input-display {
+                font-size: 1.6rem;
+            }
+            .key-btn {
+                font-size: 1.15rem;
+                min-height: 42px;
+                border-radius: 8px;
+            }
+            .keyboard-row {
+                gap: 5px;
+                margin-bottom: 5px;
+            }
+            .key-btn.key-confirm {
+                font-size: 0.9rem;
+            }
+            .result-stat-card {
+                padding: 12px 10px;
+            }
+            .result-stat-card .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+        @media (min-width: 400px) {
+            .quiz-question-display {
+                font-size: 2.5rem;
+            }
+            .quiz-input-display {
+                font-size: 2.2rem;
+            }
+            .key-btn {
+                font-size: 1.5rem;
+                min-height: 56px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="appContainer">
+
+        <!-- ==================== 首页 ==================== -->
+        <div class="page active" id="homePage">
+            <div class="home-header">
+                <span class="icon-lg">🧮</span>
+                <h1>速算练习</h1>
+                <p class="subtitle">选择模块开始挑战</p>
+            </div>
+            <div class="module-cards">
+                <div class="module-card card-baifen" onclick="selectModule('baifen')">
+                    <div class="card-icon">📊</div>
+                    <div class="card-info">
+                        <h3>百化分速记</h3>
+                        <p>分数与百分数互转练习</p>
+                    </div>
+                    <span class="card-arrow">›</span>
+                </div>
+                <div class="module-card card-square" onclick="selectModule('square')">
+                    <div class="card-icon">✖️</div>
+                    <div class="card-info">
+                        <h3>平方计算</h3>
+                        <p>11~32 平方数速算练习</p>
+                    </div>
+                    <span class="card-arrow">›</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 选择数量页 ==================== -->
+        <div class="page hidden-right" id="selectPage">
+            <div class="select-header">
+                <button class="back-btn" onclick="goBackToHome()">←</button>
+                <h2 id="selectTitle">选择题目数量</h2>
+                <span class="module-tag" id="selectTag">百化分</span>
+            </div>
+            <div class="select-options">
+                <button class="select-option-btn" onclick="startQuiz(10)">
+                    <span class="count-num">10</span>道题
+                </button>
+                <button class="select-option-btn alt" onclick="startQuiz(20)">
+                    <span class="count-num">20</span>道题
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 答题页 ==================== -->
+        <div class="page hidden-right" id="quizPage">
+            <div class="quiz-top-bar">
+                <span class="quiz-progress" id="quizProgress">第 1/10 题</span>
+                <span class="quiz-timer" id="quizTimer">
+                    <span class="timer-dot"></span> 0.0s
+                </span>
+            </div>
+            <div class="quiz-question-area">
+                <span class="quiz-question-label" id="quizLabel">请输入百分数（数字部分）</span>
+                <div class="quiz-question-display" id="quizQuestionDisplay"></div>
+                <div class="quiz-input-display" id="quizInputDisplay">
+                    <span class="cursor-blink"></span>
+                </div>
+            </div>
+            <div class="keyboard-container">
+                <div class="keyboard-row">
+                    <button class="key-btn" onclick="inputDigit('1')">1</button>
+                    <button class="key-btn" onclick="inputDigit('2')">2</button>
+                    <button class="key-btn" onclick="inputDigit('3')">3</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key-btn" onclick="inputDigit('4')">4</button>
+                    <button class="key-btn" onclick="inputDigit('5')">5</button>
+                    <button class="key-btn" onclick="inputDigit('6')">6</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key-btn" onclick="inputDigit('7')">7</button>
+                    <button class="key-btn" onclick="inputDigit('8')">8</button>
+                    <button class="key-btn" onclick="inputDigit('9')">9</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key-btn key-dot" onclick="inputDot()">.</button>
+                    <button class="key-btn" onclick="inputDigit('0')">0</button>
+                    <button class="key-btn key-delete" onclick="deleteDigit()">⌫</button>
+                </div>
+                <div class="keyboard-row">
+                    <button class="key-btn key-clear" onclick="clearInput()">清空</button>
+                    <button class="key-btn key-confirm" onclick="submitAnswer()">确 认</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 结果页 ==================== -->
+        <div class="page hidden-right" id="resultPage">
+            <div class="result-header">
+                <span class="result-icon" id="resultIcon">🎉</span>
+                <h2 id="resultTitle">练习完成！</h2>
+            </div>
+            <div class="result-summary">
+                <div class="result-stat-card">
+                    <div class="stat-value green" id="resultAccuracy">--</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+                <div class="result-stat-card">
+                    <div class="stat-value orange" id="resultTotalTime">--</div>
+                    <div class="stat-label">总用时</div>
+                </div>
+                <div class="result-stat-card">
+                    <div class="stat-value" id="resultCorrectCount" style="color:var(--text);">--</div>
+                    <div class="stat-label">正确/总数</div>
+                </div>
+            </div>
+            <div class="result-chart-title">📋 每题用时统计</div>
+            <div class="result-chart" id="resultChart"></div>
+            <div class="result-actions">
+                <button class="result-action-btn btn-outline" onclick="retryQuiz()">🔄 重新挑战</button>
+                <button class="result-action-btn btn-primary" onclick="goToHome()">🏠 返回首页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 题库定义 ====================
+            // 百化分题库：{ denominator: 分母字符串, percentValue: 百分数数字部分字符串 }
+            const baifenRawPool = [
+                { denominator: '2', percentValue: '50' },
+                { denominator: '2.4', percentValue: '42' },
+                { denominator: '2.7', percentValue: '37' },
+                { denominator: '3', percentValue: '33.3' },
+                { denominator: '3.5', percentValue: '28.6' },
+                { denominator: '4', percentValue: '25' },
+                { denominator: '4.5', percentValue: '22.2' },
+                { denominator: '5', percentValue: '20' },
+                { denominator: '5.3', percentValue: '19' },
+                { denominator: '5.6', percentValue: '18' },
+                { denominator: '5.9', percentValue: '17' },
+                { denominator: '6', percentValue: '16.7' },
+                { denominator: '6.7', percentValue: '15' },
+                { denominator: '7', percentValue: '14.3' },
+                { denominator: '7.7', percentValue: '13' },
+                { denominator: '8', percentValue: '12.5' },
+                { denominator: '9', percentValue: '11.1' },
+                { denominator: '10', percentValue: '10' },
+                { denominator: '9.5', percentValue: '10.5' },
+                { denominator: '10.5', percentValue: '9.5' },
+                { denominator: '11', percentValue: '9.1' },
+                { denominator: '12', percentValue: '8.3' },
+                { denominator: '12.5', percentValue: '8' },
+                { denominator: '13', percentValue: '7.7' },
+                { denominator: '14', percentValue: '7.1' },
+                { denominator: '15', percentValue: '7.7' },
+                { denominator: '16', percentValue: '6.25' },
+                { denominator: '16.5', percentValue: '6' },
+                { denominator: '17', percentValue: '5.9' },
+                { denominator: '18', percentValue: '5.6' },
+                { denominator: '19', percentValue: '5.3' },
+            ];
+
+            // 平方计算题库：11~32
+            const squareRawPool = [];
+            for (let n = 11; n <= 32; n++) {
+                squareRawPool.push({
+                    base: n,
+                    expression: n + '×' + n,
+                    answer: (n * n).toString(),
+                });
+            }
+
+            // ==================== 应用状态 ====================
+            let currentModule = null; // 'baifen' | 'square'
+            let questionCount = 0; // 10 | 20
+            let questions = []; // 生成的题目列表
+            let currentIndex = 0;
+            let userAnswers = []; // { answer: string, correct: boolean }
+            let questionTimes = []; // 每道题用时（毫秒）
+            let quizStartTime = 0;
+            let currentQuestionStartTime = 0;
+            let timerInterval = null;
+            let currentInput = '';
+
+            // ==================== 页面元素 ====================
+            const homePage = document.getElementById('homePage');
+            const selectPage = document.getElementById('selectPage');
+            const quizPage = document.getElementById('quizPage');
+            const resultPage = document.getElementById('resultPage');
+            const selectTitle = document.getElementById('selectTitle');
+            const selectTag = document.getElementById('selectTag');
+            const quizProgress = document.getElementById('quizProgress');
+            const quizTimer = document.getElementById('quizTimer');
+            const quizLabel = document.getElementById('quizLabel');
+            const quizQuestionDisplay = document.getElementById('quizQuestionDisplay');
+            const quizInputDisplay = document.getElementById('quizInputDisplay');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultAccuracy = document.getElementById('resultAccuracy');
+            const resultTotalTime = document.getElementById('resultTotalTime');
+            const resultCorrectCount = document.getElementById('resultCorrectCount');
+            const resultChart = document.getElementById('resultChart');
+
+            // ==================== 页面切换 ====================
+            function showPage(pageElement, direction) {
+                const allPages = [homePage, selectPage, quizPage, resultPage];
+                allPages.forEach(p => {
+                    p.classList.remove('active', 'hidden-left', 'hidden-right', 'hidden-fade');
+                });
+                // 给所有非目标页面添加隐藏
+                allPages.forEach(p => {
+                    if (p !== pageElement) {
+                        if (direction === 'forward') p.classList.add('hidden-left');
+                        else if (direction === 'back') p.classList.add('hidden-right');
+                        else p.classList.add('hidden-fade');
+                    }
+                });
+                pageElement.classList.add('active');
+            }
+
+            function goBackToHome() {
+                stopTimer();
+                currentInput = '';
+                updateInputDisplay();
+                showPage(homePage, 'back');
+            }
+
+            function goToHome() {
+                stopTimer();
+                currentInput = '';
+                updateInputDisplay();
+                showPage(homePage, 'fade');
+            }
+
+            // ==================== 模块选择 ====================
+            function selectModule(moduleType) {
+                currentModule = moduleType;
+                if (moduleType === 'baifen') {
+                    selectTitle.textContent = '选择题目数量';
+                    selectTag.textContent = '百化分';
+                    selectTag.style.background = '#e8f0f8';
+                    selectTag.style.color = '#4a6d8c';
+                } else {
+                    selectTitle.textContent = '选择题目数量';
+                    selectTag.textContent = '平方计算';
+                    selectTag.style.background = '#fef0ea';
+                    selectTag.style.color = '#e8815e';
+                }
+                showPage(selectPage, 'forward');
+            }
+
+            // ==================== 开始答题 ====================
+            function startQuiz(count) {
+                questionCount = count;
+                currentIndex = 0;
+                userAnswers = [];
+                questionTimes = [];
+                currentInput = '';
+                updateInputDisplay();
+
+                // 生成题目
+                questions = generateQuestions(currentModule, count);
+
+                // 切换到答题页
+                showPage(quizPage, 'forward');
+
+                // 显示第一道题
+                displayCurrentQuestion();
+            }
+
+            function generateQuestions(moduleType, count) {
+                let pool;
+                if (moduleType === 'baifen') {
+                    pool = [...baifenRawPool];
+                } else {
+                    pool = [...squareRawPool];
+                }
+
+                // Fisher-Yates 洗牌
+                const shuffled = [...pool];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+
+                // 取前 count 个（如果不够则循环使用）
+                const selected = [];
+                for (let i = 0; i < count; i++) {
+                    selected.push(shuffled[i % shuffled.length]);
+                }
+
+                // 为百化分题目随机决定显示方向
+                const result = selected.map((item, idx) => {
+                    if (moduleType === 'baifen') {
+                        // 随机决定显示左边(分数)还是右边(百分数)
+                        const showFraction = Math.random() < 0.5;
+                        return {
+                            type: 'baifen',
+                            original: item,
+                            showFraction: showFraction,
+                            // 如果显示分数，用户需要输入百分数数字部分
+                            // 如果显示百分数，用户需要输入分母
+                            questionDisplay: showFraction ?
+                                '1/' + item.denominator + ' = ？' :
+                                '？ = ' + item.percentValue + '%',
+                            correctAnswer: showFraction ? item.percentValue : item.denominator,
+                            hintLabel: showFraction ?
+                                '请输入百分数（数字部分）' :
+                                '请输入分母',
+                            id: idx,
+                        };
+                    } else {
+                        return {
+                            type: 'square',
+                            original: item,
+                            questionDisplay: item.expression + ' = ？',
+                            correctAnswer: item.answer,
+                            hintLabel: '请输入计算结果',
+                            id: idx,
+                        };
+                    }
+                });
+
+                return result;
+            }
+
+            function displayCurrentQuestion() {
+                if (currentIndex >= questions.length) {
+                    finishQuiz();
+                    return;
+                }
+
+                const q = questions[currentIndex];
+                quizProgress.textContent = '第 ' + (currentIndex + 1) + '/' + questions.length + ' 题';
+                quizLabel.textContent = q.hintLabel;
+                quizQuestionDisplay.innerHTML = q.questionDisplay.replace('？',
+                    '<span class="placeholder">？</span>');
+                currentInput = '';
+                updateInputDisplay();
+                quizInputDisplay.classList.remove('has-value', 'quiz-input-shake');
+
+                // 开始计时
+                currentQuestionStartTime = performance.now();
+                startTimerDisplay();
+            }
+
+            // ==================== 计时器 ====================
+            function startTimerDisplay() {
+                stopTimer();
+                updateTimerDisplay(0);
+                timerInterval = setInterval(() => {
+                    const elapsed = (performance.now() - currentQuestionStartTime) / 1000;
+                    updateTimerDisplay(elapsed);
+                }, 100);
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function updateTimerDisplay(seconds) {
+                quizTimer.innerHTML = '<span class="timer-dot"></span> ' + seconds.toFixed(1) + 's';
+            }
+
+            function getCurrentQuestionElapsed() {
+                return performance.now() - currentQuestionStartTime;
+            }
+
+            // ==================== 数字键盘输入 ====================
+            function inputDigit(digit) {
+                if (currentInput.length >= 7) return; // 限制长度
+                // 如果当前输入是"0"，替换而非追加
+                if (currentInput === '0' && digit !== '.') {
+                    currentInput = digit;
+                } else {
+                    currentInput += digit;
+                }
+                updateInputDisplay();
+            }
+
+            function inputDot() {
+                if (currentInput.length >= 7) return;
+                // 不能有多个小数点
+                if (currentInput.includes('.')) return;
+                // 如果为空，自动补0
+                if (currentInput === '') {
+                    currentInput = '0.';
+                } else {
+                    currentInput += '.';
+                }
+                updateInputDisplay();
+            }
+
+            function deleteDigit() {
+                if (currentInput.length > 0) {
+                    currentInput = currentInput.slice(0, -1);
+                }
+                updateInputDisplay();
+            }
+
+            function clearInput() {
+                currentInput = '';
+                updateInputDisplay();
+            }
+
+            function updateInputDisplay() {
+                if (currentInput === '') {
+                    quizInputDisplay.innerHTML = '<span class="cursor-blink"></span>';
+                    quizInputDisplay.classList.remove('has-value');
+                } else {
+                    quizInputDisplay.textContent = currentInput;
+                    quizInputDisplay.classList.add('has-value');
+                }
+            }
+
+            // ==================== 提交答案 ====================
+            function submitAnswer() {
+                if (currentIndex >= questions.length) return;
+
+                const trimmedInput = currentInput.trim();
+
+                // 检查是否为空
+                if (trimmedInput === '') {
+                    // 抖动提示
+                    quizInputDisplay.classList.add('quiz-input-shake');
+                    setTimeout(() => {
+                        quizInputDisplay.classList.remove('quiz-input-shake');
+                    }, 400);
+                    return;
+                }
+
+                // 停止计时
+                stopTimer();
+                const elapsed = getCurrentQuestionElapsed();
+                questionTimes.push(elapsed);
+
+                // 判断正确与否
+                const q = questions[currentIndex];
+                const correctAnswer = q.correctAnswer;
+                // 标准化比较：去除末尾多余小数点，忽略前导零差异
+                const normalizedInput = normalizeNumber(trimmedInput);
+                const normalizedCorrect = normalizeNumber(correctAnswer);
+
+                let isCorrect = (normalizedInput === normalizedCorrect);
+
+                // 百化分特殊处理：如果显示百分数，可能有多个分母对应同一百分数
+                if (!isCorrect && q.type === 'baifen' && !q.showFraction) {
+                    // 检查是否有其他分母也对应此百分数
+                    const percentVal = q.original.percentValue;
+                    const allMatchingDenominators = baifenRawPool
+                        .filter(item => item.percentValue === percentVal)
+                        .map(item => normalizeNumber(item.denominator));
+                    if (allMatchingDenominators.includes(normalizedInput)) {
+                        isCorrect = true;
+                    }
+                }
+                // 百化分如果显示分数，检查是否有其他百分数对应此分母
+                if (!isCorrect && q.type === 'baifen' && q.showFraction) {
+                    const denom = q.original.denominator;
+                    const allMatchingPercents = baifenRawPool
+                        .filter(item => normalizeNumber(item.denominator) === normalizeNumber(denom))
+                        .map(item => normalizeNumber(item.percentValue));
+                    if (allMatchingPercents.includes(normalizedInput)) {
+                        isCorrect = true;
+                    }
+                }
+
+                userAnswers.push({
+                    answer: trimmedInput,
+                    correct: isCorrect,
+                    correctAnswer: correctAnswer,
+                });
+
+                // 跳转下一题
+                currentIndex++;
+                currentInput = '';
+                updateInputDisplay();
+
+                // 短暂延迟后显示下一题（让用户感知提交）
+                setTimeout(() => {
+                    displayCurrentQuestion();
+                }, 120);
+            }
+
+            function normalizeNumber(str) {
+                // 去掉首尾空格，去掉末尾多余的小数点
+                let s = str.trim();
+                if (s.endsWith('.')) s = s.slice(0, -1);
+                // 去掉前导零（但保留至少一个数字）
+                if (s.startsWith('0') && s.length > 1 && s[1] !== '.') {
+                    s = s.replace(/^0+/, '');
+                    if (s === '') s = '0';
+                }
+                // 如果以小数点开头，前面加0
+                if (s.startsWith('.')) s = '0' + s;
+                // 处理"-0"等情况
+                if (s === '-0') s = '0';
+                return s;
+            }
+
+            // ==================== 完成答题 ====================
+            function finishQuiz() {
+                stopTimer();
+                updateTimerDisplay(0);
+
+                // 统计数据
+                const totalQuestions = userAnswers.length;
+                const correctCount = userAnswers.filter(a => a.correct).length;
+                const accuracy = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+                const totalTimeMs = questionTimes.reduce((sum, t) => sum + t, 0);
+                const totalTimeSec = totalTimeMs / 1000;
+                const maxTimeMs = Math.max(...questionTimes, 1);
+
+                // 更新结果页
+                if (accuracy >= 90) {
+                    resultIcon.textContent = '🏆';
+                    resultTitle.textContent = '太棒了！';
+                } else if (accuracy >= 70) {
+                    resultIcon.textContent = '👍';
+                    resultTitle.textContent = '表现不错！';
+                } else if (accuracy >= 50) {
+                    resultIcon.textContent = '📚';
+                    resultTitle.textContent = '继续加油！';
+                } else {
+                    resultIcon.textContent = '💪';
+                    resultTitle.textContent = '需要多练习哦！';
+                }
+
+                resultAccuracy.textContent = accuracy + '%';
+                resultTotalTime.textContent = formatTime(totalTimeSec);
+                resultCorrectCount.textContent = correctCount + '/' + totalQuestions;
+
+                // 渲染图表
+                renderChart(maxTimeMs);
+
+                // 切换到结果页
+                showPage(resultPage, 'forward');
+            }
+
+            function formatTime(seconds) {
+                if (seconds < 60) {
+                    return seconds.toFixed(1) + '秒';
+                }
+                const min = Math.floor(seconds / 60);
+                const sec = (seconds % 60).toFixed(1);
+                return min + '分' + sec + '秒';
+            }
+
+            function renderChart(maxTimeMs) {
+                resultChart.innerHTML = '';
+                const maxSec = maxTimeMs / 1000;
+
+                userAnswers.forEach((ans, idx) => {
+                    const timeMs = questionTimes[idx] || 0;
+                    const timeSec = timeMs / 1000;
+                    const widthPercent = maxSec > 0 ? (timeSec / maxSec) * 100 : 0;
+                    const barWidth = Math.max(widthPercent, 3); // 最小3%
+
+                    const row = document.createElement('div');
+                    row.className = 'chart-row';
+
+                    const statusIcon = ans.correct ? '✅' : '❌';
+                    const barClass = ans.correct ? 'correct-bar' : 'error-bar';
+
+                    row.innerHTML = `
+                        <span class="chart-num">${idx + 1}</span>
+                        <span class="chart-status">${statusIcon}</span>
+                        <div class="chart-bar-wrap">
+                            <div class="chart-bar-fill ${barClass}" style="width: ${barWidth}%;"></div>
+                        </div>
+                        <span class="chart-time-text">${timeSec.toFixed(1)}s</span>
+                    `;
+                    resultChart.appendChild(row);
+                });
+
+                // 触发动画（重新设置宽度）
+                requestAnimationFrame(() => {
+                    const bars = resultChart.querySelectorAll('.chart-bar-fill');
+                    bars.forEach(bar => {
+                        const w = bar.style.width;
+                        bar.style.width = '0%';
+                        requestAnimationFrame(() => {
+                            bar.style.width = w;
+                        });
+                    });
+                });
+            }
+
+            // ==================== 重新挑战 ====================
+            function retryQuiz() {
+                stopTimer();
+                currentInput = '';
+                updateInputDisplay();
+                startQuiz(questionCount);
+            }
+
+            // ==================== 全局函数暴露 ====================
+            window.selectModule = selectModule;
+            window.goBackToHome = goBackToHome;
+            window.goToHome = goToHome;
+            window.startQuiz = startQuiz;
+            window.inputDigit = inputDigit;
+            window.inputDot = inputDot;
+            window.deleteDigit = deleteDigit;
+            window.clearInput = clearInput;
+            window.submitAnswer = submitAnswer;
+            window.retryQuiz = retryQuiz;
+
+            // ==================== 初始化 ====================
+            showPage(homePage, 'fade');
+            console.log('🚀 速算练习应用已就绪');
+            console.log('  📊 百化分题库：' + baifenRawPool.length + ' 道');
+            console.log('  ✖️ 平方计算题库：' + squareRawPool.length + ' 道（11~32）');
+        })();
+    </script>
+</body>
+</html>
